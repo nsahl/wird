@@ -671,7 +671,7 @@ var bar=$('#aub'),btn=$('#auB'),cur=null,TM={},lastV='',userT=0,marked=[],want=f
 // cur : {k:'aya',view,sura,times} | {k:'file',view,key}
 function kind(id){return AY[id]?'q':ONE[id]?'f':SC[id]?'s':null}
 // lectures de la Dakhira (voix de synthèse) : une piste par lecture de dix pages
-var DK=[1];DK.forEach(function(n){ONE['dk-1-'+(n-1)]=[['قراءة آلية بالذكاء الاصطناعي','dk01-'+('0'+n).slice(-2)+'.mp3','ai']]});
+var DK=[1,2];DK.forEach(function(n){ONE['dk-1-'+(n-1)]=[['قراءة آلية بالذكاء الاصطناعي','dk01-'+('0'+n).slice(-2)+'.mp3','ai']]});
 function view(){var s=top();return s.k==='view'?s.id:s.k==='read'?'dk-'+s.t+'-'+s.u:null}
 function one(id){var o=ONE[id];for(var i=0;i<o.length;i++)if(o[i][2]===C.alt)return o[i];return o[0]}
 function rec(){for(var i=0;i<QR.length;i++)if(QR[i].id===C.q)return QR[i]}
