@@ -150,7 +150,7 @@ figure.pg figcaption{text-align:center;font-size:14px;line-height:1.8;color:#777
 .tb.done{background:var(--soft);border-color:transparent}.tb.done b::after{content:" ✓";color:var(--acc)}.tb.next{border:2px solid var(--acc)}
 .ug{grid-template-columns:1fr 1fr 1fr;margin-top:12px}
 .fl.v{display:block}.vl{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:1.4em;row-gap:var(--rg);margin-bottom:calc(.16em + var(--rg))}
-.hm{display:flex;flex-wrap:nowrap;align-items:flex-end;column-gap:calc(.09em * var(--cg))}.hm.b{margin-inline-start:auto}
+.hm{display:flex;flex-wrap:nowrap;align-items:flex-end;column-gap:calc(.09em * var(--cg))}.hm.b{margin-inline-start:auto}.rf .hm{column-gap:calc(.22em * var(--cg))}
 .pm{text-align:center;color:var(--mut);font:13px system-ui,sans-serif;margin:.9em 0 .2em;display:flex;align-items:center;gap:10px}
 .pm::before,.pm::after{content:"";flex:1;border-top:1px solid var(--line)}
 #dkrf{margin-top:10px}#dkrf .fl.p{column-gap:calc(.11em * var(--cg))}
@@ -527,10 +527,12 @@ function renderRf(id){var d=RF[id],box=$('#v-'+id+' .rf');if(!box)return;
  if(!d)return;paintRf(id,box)}
 function paintRf(id,box){var d=RF[id],UM=URLS['v:'+id]||{};if(!d)return;
  if(!box.dataset.done){var h='';d.flows.forEach(function(f){var mx=0;f[2].forEach(function(c){if((c[5]||0)>mx)mx=c[5]});
-   h+='<div class="fl '+f[0]+'" style="margin-top:'+(Math.min(f[1],130)/100).toFixed(2)+'em">';
-   f[2].forEach(function(c){var im=d.imgs[c[0]],W=im[1],H=im[2];if(c.length<5){c[4]=d.h;c[5]=0}
+   // vers : coupure à l'espace le plus large = les deux hémistiches
+   var V=f[0]==='v'&&f[2].length>1,cut=0,vw=0;if(V){var bg=-1,q=f[2],ws=[0,0];for(var i=0;i<q.length-1;i++){var g=q[i][1]-q[i+1][1]-q[i+1][3];if(g>bg){bg=g;cut=i+1}}q.forEach(function(c,i){ws[i<cut?0:1]+=c[3]+26});vw=Math.max(ws[0],ws[1])}
+   h+='<div class="fl '+f[0]+'"'+(V?' data-w="'+vw+'"':'')+' style="margin-top:'+(V?'.30':(Math.min(f[1],130)/100).toFixed(2))+'em">'+(V?'<div class="vl"><span class="hm">':'');
+   f[2].forEach(function(c,ci){var im=d.imgs[c[0]],W=im[1],H=im[2];if(c.length<5){c[4]=d.h;c[5]=0}if(V&&ci===cut)h+='</span><span class="hm b">';
     h+='<i style="width:'+(c[3]/100)+'em;aspect-ratio:'+c[3]+'/'+c[4]+';background-image:url('+(UM[im[0]]||im[0])+');background-size:'+(W/c[3]*100).toFixed(1)+'% auto;background-position:'+pct(c[1],W-c[3])+'% '+pct(c[2],H-c[4])+'%'+(mx-c[5]>0?';margin-bottom:'+((mx-c[5])/100)+'em':'')+'"></i>'});
-   h+='</div>'});
+   h+=(V?'</span></div>':'')+'</div>'});
   box.innerHTML=h;box.dataset.done=1;box.dataset.ref=d.ref/d.k;box.style.minHeight='';box.dataset.sp=''}
  sizeRf()}
 function fit(box,av){var fs=av/(box.dataset.ref/100)*0.985*ZS[zi];box.style.fontSize=fs.toFixed(2)+'px';
@@ -668,7 +670,9 @@ var a=new Audio();a.preload='none';try{a.preservesPitch=a.webkitPreservesPitch=t
 var bar=$('#aub'),btn=$('#auB'),cur=null,TM={},lastV='',userT=0,marked=[],want=false;
 // cur : {k:'aya',view,sura,times} | {k:'file',view,key}
 function kind(id){return AY[id]?'q':ONE[id]?'f':SC[id]?'s':null}
-function view(){var s=top();return s.k==='view'?s.id:null}
+// lectures de la Dakhira (voix de synthèse) : une piste par lecture de dix pages
+var DK=[1];DK.forEach(function(n){ONE['dk-1-'+(n-1)]=[['قراءة آلية بالذكاء الاصطناعي','dk01-'+('0'+n).slice(-2)+'.mp3','ai']]});
+function view(){var s=top();return s.k==='view'?s.id:s.k==='read'?'dk-'+s.t+'-'+s.u:null}
 function one(id){var o=ONE[id];for(var i=0;i<o.length;i++)if(o[i][2]===C.alt)return o[i];return o[0]}
 function rec(){for(var i=0;i<QR.length;i++)if(QR[i].id===C.q)return QR[i]}
 function pad(n){return ('00'+n).slice(-3)}
@@ -743,10 +747,10 @@ $('#auR').onchange=function(){var k=kind(view()),s=cur&&cur.k==='aya'?[cur.sura,
 // toucher un verset pendant l'écoute : la lecture y va
 document.addEventListener('click',function(ev){if(bar.hidden||!cur||cur.k!=='aya')return;var w=ev.target.closest('.rf .fl.p>i');if(!w)return;var id=w.closest('.view').dataset.id,n=words(id).indexOf(w),g=segs(id),c=0;
  for(var i=0;i<g.length;i++)for(var j=0;j<g[i][2].length;j++){c+=g[i][2][j];if(n<c){var s=g[i][0],v=g[i][1]+j;if(s===cur.sura){a.currentTime=Math.max(0,cur.t[v-1]/1000-0.05);if(a.paused)toggle();lastV='';userT=Date.now();tick()}else playAya(s,v);return}}});
-function meta(){try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:TITLES[view()]||'',artist:cur.k==='aya'?cur.r.n:cur.n,album:'كتيّب الوِرد',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
+function meta(){try{if(!('mediaSession' in navigator))return;navigator.mediaSession.metadata=new MediaMetadata({title:TITLES[view()]||$('#ttl').textContent,artist:cur.k==='aya'?cur.r.n:cur.n,album:'كتيّب الوِرد',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});
  var M=navigator.mediaSession;M.setActionHandler('play',function(){want=true;a.play();ui()});M.setActionHandler('pause',function(){want=false;a.pause();ui()});M.setActionHandler('previoustrack',function(){step(-1)});M.setActionHandler('nexttrack',function(){step(1)})}catch(e){}}
 var pv=null;window.WIRD_onRender=function(){var id=view();if(id===pv&&id)return;pv=id;if(cur||!bar.hidden)close_();btn.hidden=!kind(id)};
-window.WIRD_onHead=function(){pv=view()};
+window.WIRD_onHead=function(){pv=view();if(bar.hidden)btn.hidden=!kind(pv)};
 window.addEventListener('pagehide',keep);
 window.WIRD_au={a:a,C:C,cur:function(){return cur}};
 })();
