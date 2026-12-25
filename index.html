@@ -734,7 +734,7 @@ function opts(){var id=view(),k=kind(id),sel=$('#auR');sel.innerHTML='';
  var f=k==='f'||(k==='q'&&rec().h);$('#auPv').textContent=f?'−١٥':'⏮';$('#auNx').textContent=f?'+١٥':'⏭'}
 function open_(silent){var id=view(),k=kind(id);if(!k)return;bar.hidden=false;document.body.classList.add('au');btn.hidden=true;var sc=$('#auSC');
  $('#auC').hidden=k==='s';sc.hidden=k!=='s';
- if(k==='s'){if(!sc.firstChild){var f=document.createElement('iframe');f.src=SC[id];f.allow='autoplay';f.title='SoundCloud';sc.appendChild(f)}}
+ if(k==='s'){$('#auR').innerHTML='<option>عبد الحكيم خيزران</option>';$('#auR').disabled=true;if(!sc.firstChild){var f=document.createElement('iframe');f.src=SC[id];f.allow='autoplay';f.title='SoundCloud';sc.appendChild(f)}}
  else{opts();ui();if(!silent)msg(k==='q'?'اضغط ▶ للاستماع من هذا الموضع':'اضغط ▶ للاستماع')}}
 function close_(){want=false;a.pause();keep();unmark();cur=null;bar.hidden=true;document.body.classList.remove('au');$('#auSC').innerHTML='';btn.hidden=!kind(view());ui()}
 btn.onclick=function(){open_();if(kind(view())!=='s')toggle()};$('#auX').onclick=close_;$('#auP').onclick=toggle;$('#auPv').onclick=function(){step(-1)};$('#auNx').onclick=function(){step(1)};
